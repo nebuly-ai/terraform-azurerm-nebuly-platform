@@ -802,7 +802,12 @@ variable "backups_storage_tier_to_cool_after_days_since_creation_greater_than" {
 variable "aks_oidc_issuer_enabled" {
   type        = bool
   default     = true
-  description = "Enable the OIDC issuer URL and Workload Identity on the AKS cluster."
+  description = "Enable the OIDC issuer URL on the AKS cluster. Required by `aks_workload_identity_enabled`."
+}
+variable "aks_workload_identity_enabled" {
+  type        = bool
+  default     = false
+  description = "Enable Workload Identity (the mutating webhook that lets pods authenticate to Entra ID with federated credentials) on the AKS cluster. Requires `aks_oidc_issuer_enabled = true`."
 }
 variable "aks_maintenance_window_node_os" {
   description = <<EOT

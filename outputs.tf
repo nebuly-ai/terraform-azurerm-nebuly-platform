@@ -28,8 +28,9 @@ output "aks_get_credentials" {
 output "azurerm_kubernetes_cluster" {
   description = "The AKS cluster resource."
   value = {
-    name = module.aks.aks_name
-    id   = module.aks.aks_id
+    name            = module.aks.aks_name
+    id              = module.aks.aks_id
+    oidc_issuer_url = module.aks.oidc_issuer_url
   }
 }
 output "azurerm_key_vault" {

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.26.5
+
+- Add `aks_workload_identity_enabled` variable (default `false`) to enable Workload Identity on the AKS cluster. Previously `aks_oidc_issuer_enabled` only enabled the OIDC issuer, despite its description.
+- Expose `oidc_issuer_url` in the `azurerm_kubernetes_cluster` output.
+
 ## v0.25.0
 
 - Add optional hybrid PostgreSQL authentication (`postgres_entra_access`) for Entra-based human access with SQL grant statements exposed for manual execution.

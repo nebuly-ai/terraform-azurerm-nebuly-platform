@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.27.0
+## v0.26.5
 
 - Add `aks_workload_identity_enabled` variable (default `false`) to enable Workload Identity on the AKS cluster. Previously `aks_oidc_issuer_enabled` only enabled the OIDC issuer, despite its description.
 - Expose `oidc_issuer_url` in the `azurerm_kubernetes_cluster` output.

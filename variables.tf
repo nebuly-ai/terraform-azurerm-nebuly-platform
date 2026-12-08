@@ -583,6 +583,19 @@ variable "azure_openai_location" {
     error_message = "Region not supported."
   }
 }
+variable "azure_openai_network_acls" {
+  description = <<EOT
+  Optional network ACLs for the Azure OpenAI account.
+  When null (default), the ACLs are configured only if `enable_service_endpoints` is true (deny by default, allow the AKS nodes subnet).
+  Set it to manage the ACLs independently of `enable_service_endpoints`, for example to keep a deny-by-default rule set on an account that is reachable only through a Private Endpoint.
+  EOT
+  type = object({
+    default_action             = optional(string, "Deny")
+    ip_rules                   = optional(set(string), [])
+    virtual_network_subnet_ids = optional(set(string), [])
+  })
+  default = null
+}
 
 
 # ------ AKS ------ #

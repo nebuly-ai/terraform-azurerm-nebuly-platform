@@ -884,6 +884,14 @@ locals {
     format("%snebuly", var.resource_prefix) :
     format("%snebuly%s", var.resource_prefix, var.resource_suffix)
   )
+  azure_openai_network_acls = (
+    var.azure_openai_network_acls != null ? var.azure_openai_network_acls :
+    var.enable_service_endpoints ? {
+      default_action             = "Deny"
+      ip_rules                   = toset([])
+      virtual_network_subnet_ids = toset([local.aks_nodes_subnet.id])
+    } : null
+  )
   azure_openai_deployments = {
     tier1 = var.azure_openai_deployments.tier1
     tier2 = var.azure_openai_deployments.tier2
@@ -903,12 +911,16 @@ resource "azurerm_cognitive_account" "main" {
   public_network_access_enabled = var.enable_service_endpoints
 
   dynamic "network_acls" {
-    for_each = var.enable_service_endpoints ? [""] : []
+    for_each = local.azure_openai_network_acls == null ? [] : [local.azure_openai_network_acls]
     content {
-      default_action = "Deny"
+      default_action = network_acls.value.default_action
+      ip_rules       = network_acls.value.ip_rules
 
-      virtual_network_rules {
-        subnet_id = local.aks_nodes_subnet.id
+      dynamic "virtual_network_rules" {
+        for_each = network_acls.value.virtual_network_subnet_ids
+        content {
+          subnet_id = virtual_network_rules.value
+        }
       }
     }
   }

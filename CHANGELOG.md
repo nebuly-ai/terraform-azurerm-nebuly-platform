@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.26.6
+
+- Add `azure_openai_network_acls` variable (default `null`) to configure the network ACLs of the Azure OpenAI account independently of `enable_service_endpoints`. When unset, the behavior is unchanged.
+
 ## v0.26.5
 
 - Add `aks_workload_identity_enabled` variable (default `false`) to enable Workload Identity on the AKS cluster. Previously `aks_oidc_issuer_enabled` only enabled the OIDC issuer, despite its description.

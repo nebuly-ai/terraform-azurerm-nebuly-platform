@@ -760,7 +760,42 @@ variable "aks_network_plugin_mode" {
   default = null
 }
 variable "aks_private_cluster_enabled" {
-  description = "If true cluster API server will be exposed only on internal IP address and available only in cluster vnet.	"
+  description = <<EOT
+  If true, the cluster API server is exposed only on an internal IP address and is reachable only from the cluster
+  virtual network and the networks connected to it.
+
+  Changing this value on an existing cluster forces a new cluster to be created. Clusters with API Server VNet
+  Integration can be switched to private mode in place, outside Terraform (`az aks update --enable-private-cluster`):
+  in that case, set this variable to true only after the change, so that Terraform finds the cluster already private.
+
+  When this variable is true, the module does not set the `api_server_access_profile` block of the cluster, so an
+  API Server VNet Integration enabled outside Terraform is kept.
+  EOT
+  type        = bool
+  default     = false
+}
+variable "aks_private_dns_zone_id" {
+  description = <<EOT
+  The private DNS zone of the private cluster API server. Used only when `aks_private_cluster_enabled` is true.
+  Allowed values: `System` (AKS creates and manages the zone), `None` (no private zone: the API server is resolved
+  through its public FQDN, which points to the private IP), or the ID of an existing private DNS zone.
+
+  `None` requires `aks_private_cluster_public_fqdn_enabled` to be true.
+  Changing this value on an existing cluster forces a new cluster to be created.
+  EOT
+  type        = string
+  default     = "System"
+  validation {
+    condition     = lower(var.aks_private_dns_zone_id) != "none" || var.aks_private_cluster_public_fqdn_enabled
+    error_message = "aks_private_dns_zone_id = \"None\" requires aks_private_cluster_public_fqdn_enabled = true."
+  }
+}
+variable "aks_private_cluster_public_fqdn_enabled" {
+  description = <<EOT
+  If true, a public FQDN that resolves to the private IP of the API server is added to the private cluster, so that
+  clients connected to the cluster network can reach it without private DNS. Used only when
+  `aks_private_cluster_enabled` is true.
+  EOT
   type        = bool
   default     = false
 }

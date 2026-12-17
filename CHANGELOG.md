@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.26.7
+
+- Add `aks_api_server_authorized_ip_ranges` variable (default `null`) to restrict the AKS API server independently of `whitelisted_ips`, which also applies to Azure Key Vault and Azure Storage. When unset, the behavior is unchanged.
+
 ## v0.26.6
 
 - Add `azure_openai_network_acls` variable (default `null`) to configure the network ACLs of the Azure OpenAI account independently of `enable_service_endpoints`. When unset, the behavior is unchanged.

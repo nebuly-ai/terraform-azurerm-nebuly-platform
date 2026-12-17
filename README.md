@@ -175,6 +175,7 @@ You can find examples of code that uses this Terraform module in the [examples](
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
+| <a name="input_aks_api_server_authorized_ip_ranges"></a> [aks\_api\_server\_authorized\_ip\_ranges](#input\_aks\_api\_server\_authorized\_ip\_ranges) | Optional list of IP ranges that can reach the AKS API server. If null (default), `whitelisted_ips` is used, as<br/>  for the other resources. Set it to restrict the API server independently of Azure Key Vault and Azure Storage.<br/><br/>  The outbound public IPs of the cluster load balancer are always allowed by AKS. `["0.0.0.0/32"]` allows only them.<br/>  Ignored when `aks_private_cluster_enabled` is true. | `list(string)` | `null` | no |
 | <a name="input_aks_automatic_channel_upgrade"></a> [aks\_automatic\_channel\_upgrade](#input\_aks\_automatic\_channel\_upgrade) | (Optional) Defines the automatic upgrade channel for the AKS cluster.<br/><br/>Allowed values:<br/>  - "patch": upgrades to the latest patch version within the specified minor version in `kubernetes_version`. <br/>             (Requires `kubernetes_version` to be set only up to the minor version, e.g. "1.29".)<br/>  - "stable", "rapid", "node-image": upgrade automatically without `kubernetes_version`.<br/>             (When using these, both `kubernetes_version` and `orchestrator_version` must be `null`.)<br/><br/>Default: disabled (null). | `string` | `null` | no |
 | <a name="input_aks_cluster_admin_group_object_ids"></a> [aks\_cluster\_admin\_group\_object\_ids](#input\_aks\_cluster\_admin\_group\_object\_ids) | Object IDs that are granted the Cluster Admin role over the AKS cluster. | `set(string)` | n/a | yes |
 | <a name="input_aks_cluster_admin_users"></a> [aks\_cluster\_admin\_users](#input\_aks\_cluster\_admin\_users) | User Principal Names (UPNs) of the users that are granted the Cluster Admin role over the AKS cluster. | `set(string)` | n/a | yes |
@@ -264,16 +265,16 @@ You can find examples of code that uses this Terraform module in the [examples](
 - resource.azurerm_key_vault_secret.azuread_application_client_id (/terraform-docs/main.tf#634)
 - resource.azurerm_key_vault_secret.azuread_application_client_secret (/terraform-docs/main.tf#649)
 - resource.azurerm_key_vault_secret.backups_storage_primary_key (/terraform-docs/main.tf#1237)
-- resource.azurerm_key_vault_secret.google_sso_client_id (/terraform-docs/main.tf#1471)
-- resource.azurerm_key_vault_secret.google_sso_client_secret (/terraform-docs/main.tf#1482)
-- resource.azurerm_key_vault_secret.jwt_signing_key (/terraform-docs/main.tf#1435)
+- resource.azurerm_key_vault_secret.google_sso_client_id (/terraform-docs/main.tf#1473)
+- resource.azurerm_key_vault_secret.google_sso_client_secret (/terraform-docs/main.tf#1484)
+- resource.azurerm_key_vault_secret.jwt_signing_key (/terraform-docs/main.tf#1437)
 - resource.azurerm_key_vault_secret.nebuly_azure_client_id (/terraform-docs/main.tf#667)
 - resource.azurerm_key_vault_secret.nebuly_azure_client_secret (/terraform-docs/main.tf#678)
-- resource.azurerm_key_vault_secret.okta_sso_client_id (/terraform-docs/main.tf#1449)
-- resource.azurerm_key_vault_secret.okta_sso_client_secret (/terraform-docs/main.tf#1460)
+- resource.azurerm_key_vault_secret.okta_sso_client_id (/terraform-docs/main.tf#1451)
+- resource.azurerm_key_vault_secret.okta_sso_client_secret (/terraform-docs/main.tf#1462)
 - resource.azurerm_key_vault_secret.postgres_password (/terraform-docs/main.tf#858)
 - resource.azurerm_key_vault_secret.postgres_user (/terraform-docs/main.tf#847)
-- resource.azurerm_kubernetes_cluster_node_pool.linux_pools (/terraform-docs/main.tf#1386)
+- resource.azurerm_kubernetes_cluster_node_pool.linux_pools (/terraform-docs/main.tf#1388)
 - resource.azurerm_management_lock.postgres_server (/terraform-docs/main.tf#790)
 - resource.azurerm_monitor_metric_alert.postgres_server_alerts (/terraform-docs/main.tf#798)
 - resource.azurerm_postgresql_flexible_server.main (/terraform-docs/main.tf#699)
@@ -301,7 +302,7 @@ You can find examples of code that uses this Terraform module in the [examples](
 - resource.azurerm_private_endpoint.models_blob (/terraform-docs/main.tf#1050)
 - resource.azurerm_private_endpoint.models_dfs (/terraform-docs/main.tf#1076)
 - resource.azurerm_private_endpoint.openai (/terraform-docs/main.tf#960)
-- resource.azurerm_role_assignment.aks_network_contributor (/terraform-docs/main.tf#1381)
+- resource.azurerm_role_assignment.aks_network_contributor (/terraform-docs/main.tf#1383)
 - resource.azurerm_role_assignment.key_vault_secret_officer__current (/terraform-docs/main.tf#592)
 - resource.azurerm_role_assignment.key_vault_secret_user__aks (/terraform-docs/main.tf#584)
 - resource.azurerm_role_assignment.nebuly_secrets_officer (/terraform-docs/main.tf#627)
@@ -317,9 +318,9 @@ You can find examples of code that uses this Terraform module in the [examples](
 - resource.azurerm_subnet.private_endpoints (/terraform-docs/main.tf#345)
 - resource.azurerm_virtual_network.main (/terraform-docs/main.tf#317)
 - resource.random_password.postgres_server_admin_password (/terraform-docs/main.tf#694)
-- resource.time_sleep.wait_aks_creation (/terraform-docs/main.tf#1357)
+- resource.time_sleep.wait_aks_creation (/terraform-docs/main.tf#1359)
 - resource.tls_private_key.aks (/terraform-docs/main.tf#1253)
-- resource.tls_private_key.jwt_signing_key (/terraform-docs/main.tf#1431)
+- resource.tls_private_key.jwt_signing_key (/terraform-docs/main.tf#1433)
 - data source.azuread_user.aks_admins (/terraform-docs/main.tf#237)
 - data source.azurerm_client_config.current (/terraform-docs/main.tf#229)
 - data source.azurerm_private_dns_zone.blob (/terraform-docs/main.tf#302)

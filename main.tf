@@ -1291,9 +1291,11 @@ module "aks" {
   net_profile_pod_cidr       = var.aks_net_profile_pod_cidr
   net_profile_outbound_type  = var.aks_net_profile_profile_outbound_type
 
-  private_cluster_enabled         = var.aks_private_cluster_enabled
-  private_dns_zone_id             = var.aks_private_cluster_enabled ? "System" : null
-  api_server_authorized_ip_ranges = var.aks_private_cluster_enabled ? null : local.whitelisted_ips
+  private_cluster_enabled = var.aks_private_cluster_enabled
+  private_dns_zone_id     = var.aks_private_cluster_enabled ? "System" : null
+  api_server_authorized_ip_ranges = var.aks_private_cluster_enabled ? null : (
+    var.aks_api_server_authorized_ip_ranges != null ? var.aks_api_server_authorized_ip_ranges : local.whitelisted_ips
+  )
 
   rbac_aad_admin_group_object_ids = var.enable_azuread_groups ? setunion(
     var.aks_cluster_admin_group_object_ids,

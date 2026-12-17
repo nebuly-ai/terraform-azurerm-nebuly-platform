@@ -759,6 +759,17 @@ variable "aks_network_plugin_mode" {
   }
   default = null
 }
+variable "aks_api_server_authorized_ip_ranges" {
+  description = <<EOT
+  Optional list of IP ranges that can reach the AKS API server. If null (default), `whitelisted_ips` is used, as
+  for the other resources. Set it to restrict the API server independently of Azure Key Vault and Azure Storage.
+
+  The outbound public IPs of the cluster load balancer are always allowed by AKS. `["0.0.0.0/32"]` allows only them.
+  Ignored when `aks_private_cluster_enabled` is true.
+  EOT
+  type        = list(string)
+  default     = null
+}
 variable "aks_private_cluster_enabled" {
   description = "If true cluster API server will be exposed only on internal IP address and available only in cluster vnet.	"
   type        = bool

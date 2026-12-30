@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.27.0
+
+- Replace the `Azure/aks/azurerm` module, which Microsoft removed from the Terraform registry, with a submodule of this module (`modules/aks`). `terraform init` works again from a clean checkout. All earlier versions of this module are affected.
+- The module no longer uses the `azapi` and `null` providers.
+
+### Upgrade notes
+
+- Set the new version and run `terraform init -upgrade`. No import or state command is needed, and input variables and outputs are unchanged.
+- The plan must not destroy or replace the AKS cluster or its node pools. It reports that `azapi_update_resource.aks_cluster_post_create` and two `null_resource` objects "will no longer be managed by Terraform": this is expected and changes nothing on Azure.
+- Changes to the control plane version made outside of Terraform are no longer ignored. If the plan shows a change of `kubernetes_version`, set `aks_kubernetes_version` to the version running on the cluster before applying.
+
 ## v0.26.6
 
 - Add `azure_openai_network_acls` variable (default `null`) to configure the network ACLs of the Azure OpenAI account independently of `enable_service_endpoints`. When unset, the behavior is unchanged.

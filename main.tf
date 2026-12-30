@@ -1271,86 +1271,45 @@ resource "azuread_group_member" "aks_admin_users" {
   member_object_id = each.value.object_id
 }
 module "aks" {
-  source  = "Azure/aks/azurerm"
-  version = "9.4.1"
+  source = "./modules/aks"
 
-  prefix              = var.resource_prefix
-  cluster_name        = local.aks_cluster_name
+  name                = local.aks_cluster_name
   location            = var.location
   resource_group_name = data.azurerm_resource_group.main.name
+  resource_prefix     = var.resource_prefix
 
-  kubernetes_version   = var.aks_kubernetes_version.control_plane
-  orchestrator_version = var.aks_kubernetes_version.workers
-  sku_tier             = var.aks_sku_tier
-
+  kubernetes_version         = var.aks_kubernetes_version
+  automatic_channel_upgrade  = var.aks_automatic_channel_upgrade
+  sku_tier                   = var.aks_sku_tier
   maintenance_window_node_os = var.aks_maintenance_window_node_os
+  oidc_issuer_enabled        = var.aks_oidc_issuer_enabled
+  workload_identity_enabled  = var.aks_workload_identity_enabled
 
-  vnet_subnet_id             = local.aks_nodes_subnet.id
-  net_profile_service_cidr   = var.aks_net_profile_service_cidr
-  net_profile_dns_service_ip = var.aks_net_profile_dns_service_ip
-  net_profile_pod_cidr       = var.aks_net_profile_pod_cidr
-  net_profile_outbound_type  = var.aks_net_profile_profile_outbound_type
-
+  vnet_subnet_id                  = local.aks_nodes_subnet.id
   private_cluster_enabled         = var.aks_private_cluster_enabled
-  private_dns_zone_id             = var.aks_private_cluster_enabled ? "System" : null
-  api_server_authorized_ip_ranges = var.aks_private_cluster_enabled ? null : local.whitelisted_ips
+  api_server_authorized_ip_ranges = local.whitelisted_ips
+  network_profile = {
+    service_cidr        = var.aks_net_profile_service_cidr
+    dns_service_ip      = var.aks_net_profile_dns_service_ip
+    pod_cidr            = var.aks_net_profile_pod_cidr
+    outbound_type       = var.aks_net_profile_profile_outbound_type
+    network_plugin_mode = var.aks_network_plugin_mode
+  }
 
-  rbac_aad_admin_group_object_ids = var.enable_azuread_groups ? setunion(
+  admin_group_object_ids = var.enable_azuread_groups ? setunion(
     var.aks_cluster_admin_group_object_ids,
     [azuread_group.aks_admins[0].id],
   ) : var.aks_cluster_admin_group_object_ids
-  rbac_aad_managed                  = true
-  role_based_access_control_enabled = true
-  local_account_disabled            = true
 
-  log_analytics_workspace         = var.aks_log_analytics_workspace
+  sys_pool = var.aks_sys_pool
+
   log_analytics_workspace_enabled = var.aks_log_analytics_workspace_enabled
-  log_analytics_solution          = var.aks_log_analytics_solution
-
-  temporary_name_for_rotation = "systemback"
-  automatic_channel_upgrade   = var.aks_automatic_channel_upgrade
+  log_analytics_workspace         = var.aks_log_analytics_workspace
+  log_analytics_solution_enabled  = var.aks_log_analytics_solution == null
 
   web_app_routing = length(azurerm_private_dns_zone.web_app_routing) > 0 ? {
     dns_zone_id = azurerm_private_dns_zone.web_app_routing[0].id
   } : null
-
-  os_disk_size_gb              = var.aks_sys_pool.disk_size_gb
-  os_disk_type                 = var.aks_sys_pool.disk_type
-  enable_auto_scaling          = var.aks_sys_pool.enable_auto_scaling
-  agents_size                  = var.aks_sys_pool.vm_size
-  agents_min_count             = var.aks_sys_pool.agents_min_count
-  agents_max_count             = var.aks_sys_pool.agents_max_count
-  agents_count                 = var.aks_sys_pool.nodes_count
-  agents_max_pods              = var.aks_sys_pool.nodes_max_pods
-  agents_pool_name             = var.aks_sys_pool.name
-  agents_availability_zones    = var.aks_sys_pool.availability_zones
-  only_critical_addons_enabled = var.aks_sys_pool.only_critical_addons_enabled
-  agents_type                  = "VirtualMachineScaleSets"
-
-  agents_labels = merge(var.aks_sys_pool.nodes_labels, {
-    "nodepool" : "defaultnodepool"
-  })
-
-  agents_tags = merge(var.aks_sys_pool.nodes_tags, {
-    "Agent" : "defaultnodepoolagent"
-  })
-
-  network_policy      = "azure"
-  network_plugin      = "azure"
-  network_plugin_mode = var.aks_network_plugin_mode
-
-  # We set this to `false` and create the role assignment manually to avoid invalid for_each argument error.
-  create_role_assignment_network_contributor = false
-
-  public_ssh_key = tls_private_key.aks.public_key_openssh
-
-  oidc_issuer_enabled       = var.aks_oidc_issuer_enabled
-  workload_identity_enabled = var.aks_workload_identity_enabled
-
-  # Plugins
-  storage_profile_blob_driver_enabled = true
-  key_vault_secrets_provider_enabled  = true
-  azure_policy_enabled                = true
 
   tags = var.tags
 }
